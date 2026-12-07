@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>指尖开剪——和林格尔剪纸体验</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "Microsoft YaHei", sans-serif; background: #3a0d0d; display: flex; justify-content: center; }
+.phone { width: 100%; max-width: 420px; min-height: 100vh; position: relative; overflow: hidden; background-image: url("images/bg.jpg"); background-size: cover; background-position: center; padding: 30px 22px; }
+.page { display: none; min-height: 90vh; flex-direction: column; align-items: center; text-align: center; }
+.page.active { display: flex; }
+h1 { color: #7a1010; font-size: 28px; margin-top: 20px; letter-spacing: 2px; }
+h2 { color: #7a1010; font-size: 24px; margin: 15px 0; }
+p { color: #5c2424; font-size: 16px; line-height: 1.8; margin: 18px 8px; }
+.btn { border: none; background: #9c1414; color: #fff; padding: 13px 34px; border-radius: 30px; font-size: 18px; margin-top: 22px; cursor: pointer; }
+.btn:active { background: #7a1010; }
+.pattern-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 30px; }
+.pattern { width: 120px; height: 135px; background: rgba(255, 248, 230, 0.85); border: 2px solid #b56565; border-radius: 16px; padding: 10px; cursor: pointer; }
+.pattern img { width: 100%; height: 90px; object-fit: contain; }
+.pattern p { margin: 4px 0 0; font-size: 15px; }
+.pattern.active { border-color: #9c1414; background: #ffe8c8; box-shadow: 0 0 0 3px rgba(156, 20, 20, 0.25); }
+.paper-box { width: 300px; height: 380px; margin-top: 25px; background: #c81919; border-radius: 8px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.paper-box img.pattern-show { width: 220px; position: relative; z-index: 1; }
+.scissors { width: 80px; position: absolute; z-index: 3; display: none; }
+#cutPage.active .scissors { display: block; animation: cutMove 3s ease-in-out forwards; }
+@keyframes cutMove {
+  0% { left: 20px; top: 60px; transform: rotate(-20deg); }
+  25% { left: 180px; top: 80px; transform: rotate(15deg); }
+  50% { left: 220px; top: 220px; transform: rotate(-15deg); }
+  75% { left: 80px; top: 300px; transform: rotate(20deg); }
+  100% { left: 120px; top: 180px; transform: rotate(0deg); }
+}
+#resultImg { width: 260px; margin-top: 25px; }
+.tip { min-height: 24px; color: #9c1414; margin-top: 12px; }
+.button-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <!-- 首页 -->
+  <section id="intro" class="page active">
+    <h1>指尖开剪</h1>
+    <h2>和林格尔剪纸体验</h2>
+    <p>和林格尔剪纸是内蒙古具有代表性的民间艺术。<br>一把剪刀、一张红纸，剪出草原生活与美好祝愿。<br>现在选择一个花样，亲手完成一幅数字剪纸。</p>
+    <button class="btn" onclick="goPage('choose')">开始体验</button>
+  </section>
+
+  <!-- 选择花样页 -->
+  <section id="choose" class="page">
+    <h2>选择一个花样</h2>
+    <div class="pattern-list">
+      <div class="pattern" data-name="flower" onclick="selectPattern(this)">
+        <img src="images/flower.png" alt="团花"><p>团花</p>
+      </div>
+      <div class="pattern" data-name="horse" onclick="selectPattern(this)">
+        <img src="images/horse.png" alt="骏马"><p>骏马</p>
+      </div>
+      <div class="pattern" data-name="deer" onclick="selectPattern(this)">
+        <img src="images/deer.png" alt="鹿"><p>鹿</p>
+      </div>
+    </div>
+    <div class="tip" id="tip"></div>
+    <button class="btn" onclick="startCut()">下一步：开剪</button>
+  </section>
+
+  <!-- 动画页 -->
+  <section id="cutPage" class="page">
+    <h2>正在开剪……</h2>
+    <div class="paper-box">
+      <img id="cutPattern" class="pattern-show" src="" alt="当前纹样">
+      <img class="scissors" src="images/scissors.png" alt="剪刀">
+    </div>
+    <p>剪刀正在沿着纹样移动</p>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="result" class="page">
+    <h2>作品完成</h2>
+    <img id="resultImg" src="" alt="剪纸成品">
+    <p id="meaning"></p>
+    <div class="button-row">
+      <button class="btn" onclick="restart()">重新剪一次</button>
+      <button class="btn" onclick="goPage('intro')">返回首页</button>
+    </div>
+  </section>
+</div>
+
+<script>
+var selected = "";
+var meanings = {
+  flower: "团花寓意团圆美满，表达了人们对幸福生活的向往。",
+  horse: "骏马象征奋进与自由，体现草原人民积极向上的精神。",
+  deer: "鹿寓意吉祥美好，常被用来表达真挚的祝福。"
+};
+
+function goPage(id) {
+  var pages = document.querySelectorAll(".page");
+  for (var i = 0; i < pages.length; i++) {
+    pages[i].classList.remove("active");
+  }
+  document.getElementById(id).classList.add("active");
+}
+
+function selectPattern(element) {
+  var items = document.querySelectorAll(".pattern");
+  for (var i = 0; i < items.length; i++) {
+    items[i].classList.remove("active");
+  }
+  element.classList.add("active");
+  selected = element.getAttribute("data-name");
+  var nameText = element.getElementsByTagName("p")[0].innerHTML;
+  document.getElementById("tip").innerHTML = "已选择：" + nameText;
+}
+
+function startCut() {
+  if (selected === "") {
+    document.getElementById("tip").innerHTML = "请先选择一个花样！";
+    return;
+  }
+  
+  // 这里加上了 images/ 前缀，配合你的文件夹结构
+  document.getElementById("cutPattern").src = "images/" + selected + ".png";
+  goPage("cutPage");
+
+  setTimeout(function () {
+    document.getElementById("resultImg").src = "images/result-" + selected + ".png";
+    document.getElementById("meaning").innerHTML = meanings[selected];
+    goPage("result");
+  }, 3000); // 3秒后显示结果
+}
+
+function restart() {
+  selected = "";
+  var items = document.querySelectorAll(".pattern");
+  for (var i = 0; i < items.length; i++) {
+    items[i].classList.remove("active");
+  }
+  document.getElementById("tip").innerHTML = "";
+  document.getElementById("cutPattern").src = "";
+  document.getElementById("resultImg").src = "";
+  goPage("choose");
+}
+</script>
+</body>
+</html>
